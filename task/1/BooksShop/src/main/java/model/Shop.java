@@ -66,10 +66,6 @@ public class Shop implements BookOperations, OrderOperations, RequestOperations 
 
     }
 
-//    public BookRequest createRequest(Book book, User customer){
-//        if (storage.isAvailable(book)) throw new IllegalStateException(book.getName() + " есть в наличии");
-//        return requestProcessor.createRequest(book, customer);
-//    }
     @Override
     public Order createOrder(Book book, User customer){
         BookRequest request = storage.isAvailable(book) ? null : requestProcessor.createRequest(book, customer);
@@ -97,10 +93,6 @@ public class Shop implements BookOperations, OrderOperations, RequestOperations 
     public void changeOrderStatus(Order order, OrderStatus status){
         orderProcessor.changeStatus(order, status);
     }
-
-//    public void completeOrder(Order order, LocalDate date){
-//        orderProcessor.changeStatus(order, OrderStatus.COMPLETED, date);
-//    }
 
     @Override
     public List<Book> getBooks(SortBook status) {
