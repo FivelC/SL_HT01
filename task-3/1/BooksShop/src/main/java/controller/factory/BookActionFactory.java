@@ -1,31 +1,42 @@
 package controller.factory;
 
 import controller.action.*;
+import reflection.di.Inject;
 import view.IAction;
 
 public class BookActionFactory implements IActionFactory {
-    @Override
-    public IAction createShowAction() {
-        return new ShowBooksAction();
-    }
+    @Inject
+    private ShowBooksAction showBooksAction;
+    @Inject
+    private StoreBookAction storeBookAction;
+    @Inject
+    private RemoveBookAction removeBookAction;
+    @Inject
+    private ImportBookAction importBookAction;
+    @Inject
+    private ExportBookAction exportBookAction;
 
     @Override
+    public IAction createShowAction() {
+        return showBooksAction;
+    }
+
     public IAction createAddAction() {
-        return new StoreBookAction();
+        return storeBookAction;
     }
 
     @Override
     public IAction createRemoveAction() {
-        return new RemoveBookAction();
+        return removeBookAction;
     }
 
     @Override
     public IAction importAction() {
-        return new ImportBookAction();
+        return importBookAction;
     }
 
     @Override
     public IAction exportAction() {
-        return new ExportBookAction();
+        return exportBookAction;
     }
 }

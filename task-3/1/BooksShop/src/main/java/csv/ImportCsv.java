@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ImportCsv {
-    public static<T> List<T> importing(Path path, ICsv<T> csv) throws IOException {
+    public <T> List<T> importing(Path path, ICsv<T> csv) throws IOException {
         List<String> lines = Files.readAllLines(path);
 
         if(lines.isEmpty() || !lines.get(0).equals(csv.header())){

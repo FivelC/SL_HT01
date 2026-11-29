@@ -2,7 +2,7 @@ package controller;
 
 import controller.action.*;
 import controller.factory.BookActionFactory;
-import controller.factory.IActionFactory;
+import reflection.di.Inject;
 import controller.factory.OrderActionFactory;
 import controller.factory.RequestActionFactory;
 import view.Menu;
@@ -11,6 +11,29 @@ import view.MenuItem;
 import java.util.List;
 
 public class Builder {
+    @Inject
+    private BookActionFactory books;
+    @Inject
+    private OrderActionFactory orders;
+    @Inject
+    private RequestActionFactory requests;
+    @Inject
+    private ShowDescriptionAction showDescriptionAction;
+    @Inject
+    private ShowUnsoldBooksAction showUnsoldBooksAction;
+    @Inject
+    private CompleteOrderAction completeOrderAction;
+    @Inject
+    private ShowOrderInfoAction showOrderInfoAction;
+    @Inject
+    private ShowCompletedOrdersAction showCompletedOrdersAction;
+    @Inject
+    private ShowEarnedAction showEarnedAction;
+    @Inject
+    private ShowTotalOrdersAction showTotalOrdersAction;
+    @Inject
+    private SerializeAction serializeAction;
+
     private Menu rootMenu;
 
     public Menu getRootMenu() {
@@ -18,10 +41,6 @@ public class Builder {
     }
 
     public void buildMenu() {
-        IActionFactory books = new BookActionFactory();
-        IActionFactory orders = new OrderActionFactory();
-        IActionFactory requests = new RequestActionFactory();
-
         rootMenu = new Menu();
         rootMenu.setName("Главное меню");
 
@@ -49,20 +68,20 @@ public class Builder {
                 new MenuItem("Показать книги", books.createShowAction(), booksMenu),
                 new MenuItem("Поступление книги на склад", books.createAddAction(), booksMenu),
                 new MenuItem("Списать книгу", books.createRemoveAction(), booksMenu),
-                new MenuItem("Описание книги", new ShowDescriptionAction(), booksMenu),
-                new MenuItem("Залежавшиеся книги", new ShowUnsoldBooksAction(), booksMenu),
+                new MenuItem("Описание книги", showDescriptionAction, booksMenu),
+                new MenuItem("Залежавшиеся книги", showUnsoldBooksAction, booksMenu),
                 new MenuItem("Назад", null, rootMenu)
         ));
 
         ordersMenu.setMenuItems(List.of(
                 new MenuItem("Показать заказы", orders.createShowAction(), ordersMenu),
                 new MenuItem("Создать заказ", orders.createAddAction(), ordersMenu),
-                new MenuItem("Выполнить заказ", new CompleteOrderAction(), ordersMenu),
+                new MenuItem("Выполнить заказ", completeOrderAction, ordersMenu),
                 new MenuItem("Отменить заказ", orders.createRemoveAction(), ordersMenu),
-                new MenuItem("Детали заказа", new ShowOrderInfoAction(), ordersMenu),
-                new MenuItem("Выполненные заказы за период", new ShowCompletedOrdersAction(), ordersMenu),
-                new MenuItem("Доход за период", new ShowEarnedAction(), ordersMenu),
-                new MenuItem("Количество выполненных заказов за период", new ShowTotalOrdersAction(), ordersMenu),
+                new MenuItem("Детали заказа", showOrderInfoAction, ordersMenu),
+                new MenuItem("Выполненные заказы за период", showCompletedOrdersAction, ordersMenu),
+                new MenuItem("Доход за период", showEarnedAction, ordersMenu),
+                new MenuItem("Количество выполненных заказов за период", showTotalOrdersAction, ordersMenu),
                 new MenuItem("Назад", null, rootMenu)
         ));
 
@@ -76,7 +95,7 @@ public class Builder {
                 new MenuItem("Экспорт Книг", books.exportAction(), CsvMenu),
                 new MenuItem("Экспорт Заказов", orders.exportAction(), CsvMenu),
                 new MenuItem("Экспорт Запросов", requests.exportAction(), CsvMenu),
-                new MenuItem("Экспорт Магазина(JSON)", new SerializeAction(),CsvMenu),
+                new MenuItem("Экспорт Магазина(JSON)", serializeAction,CsvMenu),
                 new MenuItem("Импорт Книг", books.importAction(), CsvMenu),
                 new MenuItem("Импорт Запросов", requests.importAction(), CsvMenu),
                 new MenuItem("Импорт Заказов", orders.importAction(), CsvMenu),

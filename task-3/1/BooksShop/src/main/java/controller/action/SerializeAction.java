@@ -1,19 +1,22 @@
 package controller.action;
 
-import model.*;
 import persistence.SerializeShop;
+import reflection.di.Inject;
 import view.IAction;
 
 import java.io.IOException;
-import java.util.List;
 
 public class SerializeAction implements IAction {
+    @Inject
+    private SerializeShop serializeShop;
+
     @Override
     public void execute() {
         try {
-            SerializeShop.serialize();
+            serializeShop.serialize();
+            System.out.println("Успешно сохранено в файл app_state.json");
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            System.out.println("Не получилось сохранить магазин в app_state.json: " + e.getMessage());
         }
     }
 }

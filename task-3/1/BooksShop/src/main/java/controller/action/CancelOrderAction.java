@@ -1,18 +1,20 @@
 package controller.action;
 
-import controller.ShopProvider;
+import reflection.di.Inject;
 import model.*;
-import controller.ConsoleInput;
+import controller.Input;
 import view.IAction;
 
 import java.io.IOException;
 
 public class CancelOrderAction implements IAction {
+    @Inject
+    private Input input;
+    @Inject
+    private OrderOperations shop;
+
     @Override
     public void execute() throws IOException {
-        ConsoleInput input = ConsoleInput.getInstance();
-        Shop shop = ShopProvider.getInstance().getShop();
-
         Order order = input.choose("Какой заказ отменить?", shop.getOrders(SortOrder.NONE));
         if (order == null) {
             return;

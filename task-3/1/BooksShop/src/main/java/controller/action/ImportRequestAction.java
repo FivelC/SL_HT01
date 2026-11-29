@@ -1,7 +1,7 @@
 package controller.action;
 
-import controller.ConsoleInput;
-import controller.ShopProvider;
+import controller.Input;
+import reflection.di.Inject;
 import csv.RequestCsv;
 import csv.ImportCsv;
 import model.*;
@@ -13,15 +13,21 @@ import java.nio.file.Path;
 import java.util.List;
 
 public class ImportRequestAction implements IAction {
+    @Inject
+    private Input input;
+    @Inject
+    private RequestOperations shop;
+    @Inject
+    private ImportCsv importCsv;
+    @Inject
+    private RequestCsv codec;
+
     @Override
     public void execute() throws IOException {
-        ConsoleInput input = ConsoleInput.getInstance();
-        Shop shop = ShopProvider.getInstance().getShop();
-
         String fileName = input.readLine("Имя файла: ");
 
         try {
-            List<BookRequest> items = ImportCsv.importing(Path.of(fileName), new RequestCsv(shop));
+            List<BookRequest> items = importCsv.importing(Path.of(fileName), codec);
             shop.importRequests(items);
             System.out.println("Импортировано запросов: " + items.size());
         } catch (NoSuchFileException e) {

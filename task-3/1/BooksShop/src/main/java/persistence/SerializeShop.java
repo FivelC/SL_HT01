@@ -1,41 +1,30 @@
 package persistence;
 
-import controller.ShopProvider;
+import config.ShopConfig;
 import model.*;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.SerializationFeature;
+import reflection.di.Inject;
 
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
-import java.util.List;
 
 public class SerializeShop {
-    private static Shop shop;
+    @Inject
+    private ShopStateStore store;
+    @Inject
+    private BookOperations books;
+    @Inject
+    private OrderOperations orders;
+    @Inject
+    private RequestOperations requests;
+    @Inject
+    private ShopConfig config;
 
-    static {
-        try {
-            shop = ShopProvider.getInstance().getShop();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    private static ObjectMapper mapper = new ObjectMapper();
-    public static void serialize() throws IOException {
+    public void serialize() throws IOException {
         ShopState state = new ShopState(
-                shop.getBooks(SortBook.NONE),
-                shop.getOrders(SortOrder.NONE),
-                shop.getRequests(),
-                shop.isAutoCloseRequests()
+                books.getBooks(SortBook.NONE),
+                orders.getOrders(SortOrder.NONE),
+                requests.getRequests(),
+                config.isAutoCloseRequests()
         );
-        String json = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(state);
-        try(BufferedWriter writer = new BufferedWriter(new FileWriter("app_state.json"))){
-            writer.write(json);
-            System.out.println("Успешно сохранено в файл app_state.json");
-        }catch (IOException e) {
-            System.out.println("Не получилось сохранить магазин в \"app_state.json\": " + e.getMessage());
-        }
+        store.save(state);
     }
 }

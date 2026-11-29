@@ -1,20 +1,20 @@
 package controller;
 
+import reflection.di.Inject;
 import view.Navigator;
 
 public class MenuController {
-    private final Builder builder;
-    private Navigator navigator;
+    @Inject
+    private Builder builder;
+    @Inject
+    private Input input;
 
-    public MenuController(Builder builder){
-        this.builder = builder;
-    }
-    public void run(){
-        navigator = new Navigator(builder.getRootMenu());
-
-        while(true){
+    public void run() {
+        builder.buildMenu();
+        Navigator navigator = new Navigator(builder.getRootMenu());
+        while (true) {
             navigator.printMenu();
-            int choice = ConsoleInput.getInstance().readInt("> ");
+            int choice = input.readInt("> ");
             navigator.navigate(choice);
         }
     }

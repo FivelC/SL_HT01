@@ -1,5 +1,7 @@
 package csv;
 
+import reflection.di.Inject;
+
 import model.*;
 
 import java.time.LocalDate;
@@ -8,15 +10,11 @@ public class OrderCsv implements ICsv<Order>{
     private static final String HEADER =
             "id;bookId;firstName;lastName;requestId;cost;date;status";
 
-    private final Shop shop;
+    @Inject
+    private BookOperations books;
 
-    public OrderCsv() {
-        this(null);
-    }
-
-    public OrderCsv(Shop shop) {
-        this.shop = shop;
-    }
+    @Inject
+    private RequestOperations requests;
 
     @Override
     public String header() {
@@ -46,16 +44,12 @@ public class OrderCsv implements ICsv<Order>{
 
     @Override
     public Order fromLine(String line) {
-        if (shop == null) {
-            throw new IllegalStateException("OrderCsv создан без магазина — импорт невозможен");
-        }
-
         String[] parts = line.split(SEPARATOR,-1);
         if (parts.length != 8) throw new IllegalArgumentException("Должно быть 8 параметров, получено " + parts.length);
 
         int id = Integer.parseInt(parts[0]);
         int bookId = Integer.parseInt(parts[1]);
-        Book book = shop.findBookById(bookId);
+        Book book = books.findBookById(bookId);
 
         if(book == null)
             throw new IllegalArgumentException("Книга с id=" + bookId + " не найдена (сначала импортируйте книги)");
@@ -65,7 +59,7 @@ public class OrderCsv implements ICsv<Order>{
         BookRequest request = null;
         if (!parts[4].isEmpty()) {
             int requestId = Integer.parseInt(parts[4]);
-            request = shop.findRequestById(requestId);
+            request = requests.findRequestById(requestId);
             if (request == null)
                 throw new IllegalArgumentException("Запрос с id=" + requestId + " не найден");
         }

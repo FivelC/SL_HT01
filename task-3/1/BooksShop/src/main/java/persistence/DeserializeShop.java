@@ -1,31 +1,27 @@
 package persistence;
 
-import controller.ShopProvider;
-import model.Shop;
-import tools.jackson.databind.ObjectMapper;
+import model.BookOperations;
+import model.OrderOperations;
+import model.RequestOperations;
+import reflection.di.Inject;
 
-import java.io.File;
 import java.io.IOException;
-import java.nio.file.Path;
 
 public class DeserializeShop {
-    private static final ObjectMapper mapper = new ObjectMapper();
+    @Inject
+    private ShopStateStore store;
+    @Inject
+    private BookOperations books;
+    @Inject
+    private OrderOperations orders;
+    @Inject
+    private RequestOperations requests;
 
-    private static ShopState deserialize() throws IOException {
-        File file = new File("app_state.json");
-        if(!file.exists()) {
-            throw new IOException("Файл сохранения не найден");
-        }
-
-        return mapper.readValue(file, ShopState.class);
+    public void restore() throws IOException {
+        store.load().ifPresent(state -> {
+            books.importBooks(state.books());
+            requests.importRequests(state.requests());
+            orders.importOrders(state.orders());
+        });
     }
-
-    public static void restore(Shop shop) throws IOException {
-        ShopState state = deserialize();
-
-        shop.importBooks(state.books());
-        shop.importOrders(state.orders());
-        shop.importRequests(state.requests());
-    }
-
 }

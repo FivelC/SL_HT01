@@ -1,5 +1,7 @@
 package controller;
 
+import reflection.di.Singleton;
+
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -7,25 +9,17 @@ import java.util.Scanner;
 import java.time.format.DateTimeParseException;
 
 
-public class ConsoleInput {
-    private static ConsoleInput instance;
+@Singleton
+public class ConsoleInput implements Input {
     private final Scanner scanner = new Scanner(System.in);
 
-    private ConsoleInput() {
-    }
-
-    public static ConsoleInput getInstance() {
-        if (instance == null) {
-            instance = new ConsoleInput();
-        }
-        return instance;
-    }
-
+    @Override
     public String readLine(String prompt) {
         System.out.print(prompt);
         return scanner.nextLine().trim();
     }
 
+    @Override
     public int readInt(String prompt) {
         while (true) {
             String line = readLine(prompt);
@@ -37,6 +31,7 @@ public class ConsoleInput {
         }
     }
 
+    @Override
     public <T> T choose(String title, List<T> options) {
         if (options.isEmpty()) {
             System.out.println("Список пуст");
@@ -56,6 +51,7 @@ public class ConsoleInput {
     }
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+    @Override
     public LocalDate readDate(String prompt) {
         while (true) {
             String line = readLine(prompt);
